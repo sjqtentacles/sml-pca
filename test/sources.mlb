@@ -1,0 +1,14 @@
+(* Test executable basis: the pca library (which pulls in the vendored
+   sml-matrix) plus the harness, helpers, and per-feature suites. *)
+$(SML_LIB)/basis/basis.mlb
+
+../src/pca.mlb
+
+harness.sml
+support.sml
+test_jacobi.sml
+test_fit.sml
+test_transform.sml
+test_validation.sml
+entry.sml
+main.sml
