@@ -29,9 +29,15 @@ struct
      A generous, FIXED budget: enough sweeps to converge the small symmetric
      matrices PCA produces, while never depending on a data-driven stopping
      rule (which could diverge between compilers). The off-diagonal threshold
-     only *skips* already-tiny rotations; it never shortens the sweep count. *)
+     only *skips* already-tiny rotations; it never shortens the sweep count.
+     It is relative to the two diagonal entries of the pair being rotated, so
+     the result does not depend on the units of the data. *)
   val maxSweeps = 100
-  val jacobiTol = 1E~14
+  val jacobiTol = 1E~16
+
+  (* Largest |aij - aji| accepted as symmetric, relative to the largest
+     magnitude in the matrix. *)
+  val symmetryTol = 1E~6
 
   (* ---------- small list helpers (Basis only) ---------- *)
 
@@ -97,6 +103,9 @@ struct
 
   fun symmetricWithin (a, c) =
     let
+      val scale =
+        Array.foldl (fn (x, m) => if Real.abs x > m then Real.abs x else m) 0.0 a
+      val tol = symmetryTol * scale
       fun bad (i, j) =
         i < c andalso
           (if j >= c then bad (i + 1, i + 2)
@@ -104,8 +113,10 @@ struct
              let
                val aij = Array.sub (a, i * c + j)
                val aji = Array.sub (a, j * c + i)
+               val d = Real.abs (aij - aji)
              in
-               if Real.abs (aij - aji) > 1E~6 then true else bad (i, j + 1)
+               (* the second test catches an infinity facing a finite entry *)
+               if d > tol orelse d >= Real.posInf then true else bad (i, j + 1)
              end)
     in
       not (bad (0, 1))
@@ -125,12 +136,15 @@ struct
       fun rotate (p, q) =
         let
           val apq = get (a, p, q)
+          val app = get (a, p, p)
+          val aqq = get (a, q, q)
+          (* two square roots, so the product cannot under- or overflow *)
+          val negligible =
+            jacobiTol * Math.sqrt (Real.abs app) * Math.sqrt (Real.abs aqq)
         in
-          if Real.abs apq <= jacobiTol then ()
+          if Real.abs apq <= negligible then ()
           else
             let
-              val app = get (a, p, p)
-              val aqq = get (a, q, q)
               (* theta and the rotation (c, s), via the stable Jacobi formula. *)
               val theta = (aqq - app) / (2.0 * apq)
               val t =

@@ -94,7 +94,8 @@ sig
   (* jacobiEig a
 
      Symmetric eigendecomposition of `a` (given as rows; must be square and
-     symmetric within tolerance) via the cyclic Jacobi algorithm with a FIXED
+     symmetric to within 1e-6 of its largest entry, else `Pca` is raised; the
+     upper triangle is the one used) via the cyclic Jacobi algorithm with a FIXED
      sweep count and tolerance. Returns (values, vectors) where `values` are the
      eigenvalues and column j of `vectors` (returned as rows) is the matching
      eigenvector, with eigenpairs sorted by eigenvalue DESCENDING and the
