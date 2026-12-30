@@ -6,6 +6,7 @@ fun runAllSuites () =
   ; FitTests.run ()
   ; TransformTests.run ()
   ; ValidationTests.run ()
+  ; ScalingTests.run ()
   ; Harness.run () )
 
 fun main () =

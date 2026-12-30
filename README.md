@@ -14,7 +14,7 @@ dependencies at runtime, and **deterministic**, byte-identically under both
 
 ## Status
 
-- 59 assertions, green on MLton and Poly/ML.
+- 76 assertions, green on MLton and Poly/ML.
 - Basis-library + vendored `sml-matrix` only; deterministic across compilers.
 - Vendors `sml-matrix` (Layout B) under
   `lib/github.com/sjqtentacles/sml-matrix/`, so the repo builds standalone.
@@ -105,8 +105,9 @@ reconstruction otherwise).
   single sample). `C` is assembled with the vendored `Matrix` (transpose then
   multiply).
 - **Eigen-decomposition.** `C` is symmetric and is diagonalized by the **cyclic
-  Jacobi** algorithm: a **fixed** 100 sweeps at a **fixed** `1e-14`
-  off-diagonal threshold. There is no data-dependent convergence test, so MLton
+  Jacobi** algorithm: a **fixed** 100 sweeps at a **fixed** off-diagonal
+  threshold (`1e-16` relative to the two diagonal entries of each rotated pair,
+  so the units of the data do not matter). There is no data-dependent convergence test, so MLton
   and Poly/ML produce byte-identical eigenpairs.
 - **Ordering.** Eigenpairs are sorted by eigenvalue **descending** (stable
   insertion sort — no `ListMergeSort`). Tiny negative eigenvalues from rounding
@@ -129,7 +130,7 @@ make example     # build + run examples/demo.sml
 make clean
 ```
 
-Both compilers run the same strict-TDD suite (59 assertions):
+Both compilers run the same strict-TDD suite (76 assertions):
 
 - **Jacobi eigensolver** — closed-form spectrum of `[[2,1],[1,2]]` (eigenvalues
   3 and 1; eigenvectors `(1/√2, 1/√2)` and `(1/√2, -1/√2)` after sign pinning),
@@ -143,8 +144,10 @@ Both compilers run the same strict-TDD suite (59 assertions):
   (cross-covariance ≈ 0, i.e. a diagonal covariance), and score-column
   variances equal to the eigenvalues;
 - **validation** — empty/ragged/out-of-range inputs raise, non-square and
-  non-symmetric matrices raise, and the sign convention is reproducible across
-  repeated fits.
+  non-symmetric matrices raise (the symmetry tolerance is relative to the
+  largest entry), and the sign convention is reproducible across repeated fits;
+- **scaling** — data in tiny or huge units gives the same components, with the
+  eigenvalues scaled by the square of the unit.
 
 ## Vendoring
 

@@ -10,5 +10,6 @@ test_jacobi.sml
 test_fit.sml
 test_transform.sml
 test_validation.sml
+test_scaling.sml
 entry.sml
 main.sml
